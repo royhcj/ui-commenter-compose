@@ -41,8 +41,9 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done.
 - [x] `resolve(group, ancestors) → SelectedWidget`: read `SourceLocation`
       behind one scoped `@OptIn(UiToolingDataApi::class)`.
 - [x] Tolerant read of `location` (missing fields → null, never throws).
-- [x] `name` from `group.name`; `testTag` recovered from `modifierInfo`;
-      `bounds` from `group.box`.
+- [x] `name` from `group.name`; `testTag` recovered from `modifierInfo`
+      (`TestTagElement` via `InspectableValue`, + semantics/reflection fallbacks,
+      validated by the Phase 2.5 spike); `bounds` from `group.box`.
 - [x] Build `ancestry` (nearest local ancestor names, capped at
       `config.maxAncestors`).
 - [x] Local-source heuristic (spec §6.3): exclude `androidx.compose.*`/AndroidX
@@ -55,12 +56,16 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done.
 
 ## Phase 2.5 — Capture spike  ·  `:sample` debug screen
 
-- [ ] Provide `LocalInspectionTables` around a sample subtree; read the populated
-      `CompositionData`.
-- [ ] Walk the `Group` tree; log the source location + box of a known composable.
-- [ ] **Exit gate (manual, emulator):** a tap point resolves to the right local
-      group with a correct `File: *.kt:line`. If not, revisit spec §13 before UI.
-      *(AC: §11 debug run correct `File:` line — proven early)*
+- [x] Provide `LocalInspectionTables` around a sample subtree; read the populated
+      `CompositionData`. — **Finding:** self-provided `LocalInspectionTables` does
+      NOT capture inline root content. Real path: set
+      `isDebugInspectorInfoEnabled = true` and read the `AndroidComposeView` view
+      tag `R.id.inspection_slot_table_set`.
+- [x] Walk the `Group` tree; log the source location + box of a known composable.
+- [x] **Exit gate (emulator):** a tap point resolves to the right local
+      group with a correct `File: *.kt:line`. Proven by `CaptureSpikeTest`
+      (`connectedDebugAndroidTest`): source file/line, testTag, and box bounds all
+      resolve. *(AC: §11 debug run correct `File:` line — proven early)*
 
 ## Phase 3 — WidgetLocator  ·  `:ui-commenter` `capture/WidgetLocator.kt`
 

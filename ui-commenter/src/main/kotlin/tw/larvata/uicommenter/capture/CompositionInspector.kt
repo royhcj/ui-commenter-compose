@@ -1,6 +1,7 @@
 package tw.larvata.uicommenter.capture
 
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.platform.InspectableValue
 import androidx.compose.ui.semantics.SemanticsModifier
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.tooling.data.Group
@@ -73,7 +74,12 @@ internal class CompositionInspector(private val config: UiCommenterConfig) {
     private fun nameOf(group: Group): String =
         group.name?.takeIf { it.isNotBlank() } ?: UNKNOWN_NAME
 
-    /** Recover `Modifier.testTag(...)` from the group's semantics modifiers. */
+    /**
+     * Recover `Modifier.testTag(...)`. In current Compose this is a dedicated
+     * `TestTagElement` (exposed via [InspectableValue] as `testTag`/`tag`); we
+     * also handle the semantics-based form and fall back to reflection for
+     * version drift. All paths are best-effort and never throw.
+     */
     private fun testTagOf(group: Group): String? {
         val modifiers = try {
             group.modifierInfo
@@ -82,17 +88,48 @@ internal class CompositionInspector(private val config: UiCommenterConfig) {
         }
         for (info in modifiers) {
             val modifier = info.modifier
-            if (modifier is SemanticsModifier) {
-                val tag = try {
-                    modifier.semanticsConfiguration
-                        .getOrElseNullable(SemanticsProperties.TestTag) { null }
-                } catch (_: Throwable) {
-                    null
-                }
-                if (!tag.isNullOrBlank()) return tag
-            }
+            (tagFromInspectableValue(modifier)
+                ?: tagFromSemantics(modifier)
+                ?: tagFromReflection(modifier))
+                ?.takeIf { it.isNotBlank() }
+                ?.let { return it }
         }
         return null
+    }
+
+    /** `TestTagElement` surfaces as an InspectableValue named "testTag". */
+    private fun tagFromInspectableValue(modifier: Any): String? {
+        return try {
+            val inspectable = modifier as? InspectableValue ?: return null
+            if (inspectable.nameFallback != "testTag") return null
+            inspectable.inspectableElements
+                .firstOrNull { it.name == "tag" }
+                ?.value as? String
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
+    /** Explicit `semantics { testTag = ... }` lands on a SemanticsModifier. */
+    private fun tagFromSemantics(modifier: Any): String? {
+        return try {
+            if (modifier !is SemanticsModifier) return null
+            modifier.semanticsConfiguration
+                .getOrElseNullable(SemanticsProperties.TestTag) { null }
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
+    /** Last resort across Compose versions: a `tag` field on a *TestTag* element. */
+    private fun tagFromReflection(modifier: Any): String? {
+        return try {
+            if (!modifier.javaClass.simpleName.contains("TestTag")) return null
+            val field = modifier.javaClass.getDeclaredField("tag").apply { isAccessible = true }
+            field.get(modifier) as? String
+        } catch (_: Throwable) {
+            null
+        }
     }
 
     private fun boundsOf(group: Group): Rect =
