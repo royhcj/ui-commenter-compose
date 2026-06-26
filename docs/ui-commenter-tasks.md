@@ -11,18 +11,18 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done.
 
 ## Phase 0 — Project scaffold  ·  standard Android library
 
-- [ ] Gradle wrapper + root `build.gradle.kts` / `settings.gradle.kts` /
+- [x] Gradle wrapper + root `build.gradle.kts` / `settings.gradle.kts` /
       `gradle.properties`.
-- [ ] `gradle/libs.versions.toml` version catalog: AGP, Kotlin, Compose BOM,
+- [x] `gradle/libs.versions.toml` version catalog: AGP, Kotlin, Compose BOM,
       Compose compiler, Material 3, `ui-tooling-data`, test libs.
-- [ ] `:ui-commenter` library module (`com.android.library`, namespace
+- [x] `:ui-commenter` library module (`com.android.library`, namespace
       `tw.larvata.uicommenter`, Compose enabled, depends on `ui-tooling-data`).
-- [ ] `:ui-commenter-noop` module exposing the identical `UiCommenter` signature
+- [x] `:ui-commenter-noop` module exposing the identical `UiCommenter` signature
       with body `content()` (no tooling dep).
-- [ ] `:sample` app module (`com.android.application`) wiring `UiCommenter`.
-- [ ] Stub `UiCommenter(enabled, config, content)` in both modules behind the
+- [x] `:sample` app module (`com.android.application`) wiring `UiCommenter`.
+- [x] Stub `UiCommenter(enabled, config, content)` in both modules behind the
       `enabled && BuildConfig.DEBUG` gate.
-- [ ] **Build:** `./gradlew :ui-commenter:assemble :sample:assembleDebug`
+- [x] **Build:** `./gradlew :ui-commenter:assemble :sample:assembleDebug`
       succeeds. *(AC: §11 wrap-only integration)*
 
 ## Phase 1 — PromptFormatter  ·  `:ui-commenter` `format/PromptFormatter.kt`
