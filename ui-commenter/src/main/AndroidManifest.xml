@@ -1,2 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" />
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!-- Debug-only startup hook: enables Compose inspector info before any
+             activity composes (merged into the host's debug APK). -->
+        <provider
+            android:name="tw.larvata.uicommenter.InspectorInitializer"
+            android:authorities="${applicationId}.uicommenter-inspector-init"
+            android:enabled="true"
+            android:exported="false" />
+    </application>
+
+</manifest>

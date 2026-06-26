@@ -1,17 +1,21 @@
 package tw.larvata.uicommenter
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.text.AnnotatedString
+import tw.larvata.uicommenter.capture.CompositionInspector
+import tw.larvata.uicommenter.capture.WidgetLocator
+import tw.larvata.uicommenter.ui.CommenterOverlay
 
 /**
  * The single entry point of the library. Wrap your top-level content once,
  * inside your app's `MaterialTheme` if you want the tool chrome to read it.
  *
  * The overlay mounts only when `enabled && BuildConfig.DEBUG`. In a release
- * build the [tw.larvata.uicommenter] (no-op) artifact is linked instead and this
- * reduces to calling [content] directly.
- *
- * NOTE (Phase 0): this is the scaffold stub. It currently only enforces the
- * debug/enabled gate and renders [content]; the overlay is wired in Phase 6.
+ * build the no-op artifact is linked instead and this reduces to calling
+ * [content] directly — no overlay, no `pointerInput`, no tooling calls.
  *
  * @param enabled the host app's dev flag (e.g. `BuildConfig.DEBUG` or a debug-menu toggle).
  * @param config tuning knobs; see [UiCommenterConfig].
@@ -27,6 +31,18 @@ fun UiCommenter(
         content()
         return
     }
-    // TODO(Phase 6): provide LocalInspectionTables and mount CommenterOverlay.
-    content()
+
+    val view = LocalView.current
+    val clipboard = LocalClipboardManager.current
+    val controller = remember { CommenterController() }
+    val inspector = remember(config) { CompositionInspector(config) }
+    val locator = remember(inspector) { WidgetLocator(inspector) }
+
+    CommenterOverlay(
+        config = config,
+        controller = controller,
+        selectAt = { point -> locator.locateAt(view, point) },
+        copyToClipboard = { text -> clipboard.setText(AnnotatedString(text)) },
+        content = content,
+    )
 }

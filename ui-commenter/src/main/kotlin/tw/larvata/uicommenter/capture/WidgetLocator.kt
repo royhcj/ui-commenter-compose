@@ -18,6 +18,14 @@ import tw.larvata.uicommenter.model.SelectedWidget
 @OptIn(UiToolingDataApi::class)
 internal class WidgetLocator(private val inspector: CompositionInspector) {
 
+    /**
+     * Resolve the composable at [point] (root/window pixels) by reading the live
+     * composition off [view]. Keeps all `ui-tooling-data` types inside this
+     * package so callers (e.g. `UiCommenter`) need no opt-in.
+     */
+    fun locateAt(view: android.view.View, point: Offset): SelectedWidget? =
+        locate(readCompositionRoots(view), point)
+
     /** Resolve the composable at [point] (root/window pixels), or null if none local. */
     fun locate(roots: List<Group>, point: Offset): SelectedWidget? {
         val hit = deepestLocalHit(
@@ -66,18 +74,21 @@ internal fun <T> deepestLocalHit(
     }
     roots.forEach { visit(it, emptyList()) }
 
-    // Deepest local wins; ties broken by smallest area (most specific).
+    // Most specific local wins = smallest area containing the point. Area (not
+    // path depth) is the right signal: composables nested inside a SubcomposeLayout
+    // (e.g. Scaffold/Lazy*) live in a SEPARATE composition tree, so their path
+    // depth is not comparable to the host tree's. Ties broken by deeper path.
     var best: HitResult<T>? = null
-    var bestDepth = -1
     var bestArea = Long.MAX_VALUE
+    var bestDepth = -1
     for (hit in hits) {
         if (!isLocal(hit.group)) continue
-        val depth = hit.path.size
         val hitArea = area(boxOf(hit.group))
-        if (depth > bestDepth || (depth == bestDepth && hitArea < bestArea)) {
+        val depth = hit.path.size
+        if (hitArea < bestArea || (hitArea == bestArea && depth > bestDepth)) {
             best = hit
-            bestDepth = depth
             bestArea = hitArea
+            bestDepth = depth
         }
     }
     return best

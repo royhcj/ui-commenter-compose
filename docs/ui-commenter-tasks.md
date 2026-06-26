@@ -114,13 +114,20 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done.
 
 ## Phase 6 — Wire UiCommenter  ·  `:ui-commenter` `UiCommenter.kt`
 
-- [ ] Replace the stub: provide `LocalInspectionTables` + mount
-      `CommenterOverlay` over `content()` when `enabled && BuildConfig.DEBUG`.
-- [ ] Pass `config` through to overlay/formatter/locator/inspector.
-- [ ] Keep `:ui-commenter-noop` `UiCommenter` as bare `content()`.
-- [ ] **Manual (emulator/device):** tap real composables, verify `File:`
-      `*.kt:line` correctness, self-exclusion, degraded mode. *(AC: §11 debug run
-      highlights + prompt)*
+- [x] Replace the stub: mount `CommenterOverlay` over `content()` when
+      `enabled && BuildConfig.DEBUG`. Composition data is collected by enabling
+      `isDebugInspectorInfoEnabled` at process start via a debug-only
+      `InspectorInitializer` ContentProvider (LeakCanary pattern); the overlay
+      reads the `AndroidComposeView` slot-table view tag (see Phase 2.5 finding —
+      providing `LocalInspectionTables` in-place does not capture inline content).
+- [x] Pass `config` through to overlay/formatter/locator/inspector.
+- [x] Keep `:ui-commenter-noop` `UiCommenter` as bare `content()`.
+- [x] **Manual (emulator):** verified on Medium_Phone_API_36.1 — tapping the
+      Refresh button highlights it precisely and resolves
+      `Name: Button / Path: Column › Button / File: MainActivity.kt:55`; distinct
+      composables resolve distinctly (Scaffold:44, Column:45); Copy places the
+      formatted prompt on the system clipboard and clears the list. *(AC: §11
+      debug run highlights + prompt)*
 
 ## Phase 7 — Harden & release-prep
 
