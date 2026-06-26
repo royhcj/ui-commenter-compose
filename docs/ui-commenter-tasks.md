@@ -27,13 +27,13 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done.
 
 ## Phase 1 — PromptFormatter  ·  `:ui-commenter` `format/PromptFormatter.kt`
 
-- [ ] `build(WidgetComment)` → single-composable prompt (spec §7 exact layout).
-- [ ] `buildAll(List<WidgetComment>)` → count header + numbered blocks.
-- [ ] Resolve `<appName>` from `config.appName`, else generic "Android app".
-- [ ] Route through `config.promptBuilder` when non-null (full override).
-- [ ] Omit the `Tag:` line when no test tag; render degraded note when
+- [x] `build(WidgetComment)` → single-composable prompt (spec §7 exact layout).
+- [x] `buildAll(List<WidgetComment>)` → count header + numbered blocks.
+- [x] Resolve `<appName>` from `config.appName`, else generic "Android app".
+- [x] Route through `config.promptBuilder` when non-null (full override).
+- [x] Omit the `Tag:` line when no test tag; render degraded note when
       `!hasLocation`.
-- [ ] **Tests (JVM):** golden strings — single, multiple, no-tag, degraded,
+- [x] **Tests (JVM):** golden strings — single, multiple, no-tag, degraded,
       custom `promptBuilder`. *(AC: §11 appName/promptBuilder, prompt format)*
 
 ## Phase 2 — CompositionInspector  ·  `:ui-commenter` `capture/CompositionInspector.kt`
