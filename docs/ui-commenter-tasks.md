@@ -80,13 +80,15 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done.
 
 ## Phase 4 — CommentPanel  ·  `:ui-commenter` `ui/CommentPanel.kt`
 
-- [ ] Controlled sheet: read-only identity block (name, tag, path, location).
-- [ ] Text field bound to current comment; edits surface via callback.
-- [ ] Top row: title · prev · `INDEX/TOTAL` · next · trash (spec §8.4).
-- [ ] Bottom row: Clear All (left) · Copy Prompt (right) (spec §8.5).
-- [ ] All actions are callbacks; no capture/clipboard coupling in the panel.
-- [ ] **Tests (Compose UI):** nav changes index, edit persists across nav,
-      trash/clear/copy callbacks fire. *(AC: §11 prev/next, edits survive)*
+- [x] Controlled sheet: read-only identity block (name, tag, path, location).
+- [x] Text field bound to current comment; edits surface via callback.
+- [x] Top row: title · prev · `INDEX/TOTAL` · next · trash (spec §8.4).
+- [x] Bottom row: Clear All (left) · Copy Prompt (right) (spec §8.5).
+- [x] All actions are callbacks; no capture/clipboard coupling in the panel.
+- [x] **Tests (Compose UI):** nav changes index, edit persists across nav,
+      trash/clear/copy callbacks fire. *(AC: §11 prev/next, edits survive)* —
+      run on JVM via Robolectric (Espresso is broken on the only installed
+      emulator image). 4 tests.
 
 ## Phase 5 — Controller + Overlay  ·  `:ui-commenter` `CommenterController.kt`, `ui/CommenterOverlay.kt`
 

@@ -50,6 +50,13 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.truth)
+    // Compose UI tests run on the JVM via Robolectric (the only installed
+    // emulator image breaks Espresso's input path).
+    testImplementation(libs.robolectric)
+    testImplementation(platform(libs.compose.bom))
+    testImplementation(libs.compose.material3)
+    testImplementation(libs.compose.ui.test.junit4)
+    testImplementation(libs.compose.ui.test.manifest)
 
     androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.androidx.junit)
