@@ -131,18 +131,22 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done.
 
 ## Phase 7 — Harden & release-prep
 
-- [ ] `./gradlew lint` → zero warnings (the one `@OptIn` excepted).
-- [ ] Verify release links no tooling: `:sample` release build uses the no-op,
-      mounts no overlay, makes no tooling calls (spec §11). *(AC: §11 release
-      safety)*
-- [ ] Flesh out `:sample` with a few varied commentable composables (Card +
-      Button, ListItem, Chips, Icons).
-- [ ] Write `README.md` (debug/release split, wrap, config, `promptBuilder` /
-      `localSourcePredicate` examples); verify links.
-- [ ] Add `CHANGELOG.md` (0.1.0 entry) and `LICENSE` (MIT).
-- [ ] Configure `maven-publish`; pin & document Compose BOM / Kotlin / AGP range
-      and the experimental symbols to re-verify on upgrades (spec §10).
-- [ ] (Optional) CI: `assemble` + `lint` + unit tests on the supported toolchain.
+- [x] `./gradlew lint` → zero warnings (the one `@OptIn` excepted).
+- [x] Verify release links no tooling: `:sample` release build uses the no-op —
+      dexdump confirms 0 occurrences of `tooling/data/Group`, `CommenterOverlay`,
+      `CompositionInspector`, `WidgetLocator`, `InspectorInitializer`, and the
+      merged release manifest has no `inspector-init` provider (spec §11). *(AC:
+      §11 release safety)*
+- [x] Flesh out `:sample` with a few varied commentable composables (Card +
+      Button, ListItem, Chips, Icons, button row).
+- [x] Write `README.md` (debug/release split, wrap, config, `promptBuilder` /
+      `localSourcePredicate` examples, caveats, compatibility table).
+- [x] Add `CHANGELOG.md` (0.1.0 entry) and `LICENSE` (MIT).
+- [x] Configure `maven-publish` (`publishToMavenLocal` verified); documented
+      Compose BOM / Kotlin / AGP range in README; experimental symbols isolated
+      to `CompositionInspector`/`WidgetLocator`/`CompositionReader` (spec §10).
+- [x] CI: `assemble` + `lint` + unit tests on the supported toolchain
+      (`.github/workflows/ci.yml`).
 
 ---
 

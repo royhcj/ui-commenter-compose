@@ -2,11 +2,18 @@ plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    `maven-publish`
 }
 
 android {
     namespace = "tw.larvata.uicommenter"
     compileSdk = 35
+
+    publishing {
+        singleVariant("release") {
+            withSourcesJar()
+        }
+    }
 
     defaultConfig {
         minSdk = 24
@@ -66,4 +73,25 @@ dependencies {
     androidTestImplementation(libs.compose.ui.test.junit4)
     debugImplementation(libs.compose.ui.test.manifest)
     debugImplementation(libs.compose.ui.tooling)
+}
+
+publishing {
+    publications {
+        register<MavenPublication>("release") {
+            groupId = "tw.larvata"
+            artifactId = "ui-commenter"
+            version = "0.1.0"
+            afterEvaluate { from(components["release"]) }
+            pom {
+                name.set("UI Commenter (Compose)")
+                description.set("Debug-only in-app tool to tap a composable and copy a prompt for a coding agent.")
+                licenses {
+                    license {
+                        name.set("MIT License")
+                        url.set("https://opensource.org/licenses/MIT")
+                    }
+                }
+            }
+        }
+    }
 }
