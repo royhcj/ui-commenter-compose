@@ -92,23 +92,24 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done.
 
 ## Phase 5 — Controller + Overlay  ·  `:ui-commenter` `CommenterController.kt`, `ui/CommenterOverlay.kt`
 
-- [ ] `CommenterController`: select-mode flag, comment `mutableStateListOf`,
-      current index, highlight `Rect`.
-- [ ] Full-screen overlay `Box` over `content()`; `pointerInput` intercepts taps
+- [x] `CommenterController`: select-mode flag, comment `mutableStateListOf`,
+      current index, highlight `Rect`. (10 pure unit tests.)
+- [x] Full-screen overlay `Box` over `content()`; `pointerInput` intercepts taps
       **only when armed**; passthrough otherwise.
-- [ ] Highlight drawn via `drawBehind`/`Canvas` from the selected `bounds`.
-- [ ] Own `MaterialTheme` chrome from `config.colorScheme` else
+- [x] Highlight drawn via `Canvas` from the selected `bounds`.
+- [x] Own `MaterialTheme` chrome from `config.colorScheme` else
       `isSystemInDarkTheme()` (spec §8.9).
-- [ ] Tap → resolve → append comment, draw highlight, show panel at new item.
-- [ ] Draggable toggle FAB; count badge + re-open mini-FAB when hidden &
+- [x] Tap → resolve → append comment, draw highlight, show panel at new item.
+- [x] Draggable toggle FAB; count badge + re-open mini-FAB when hidden &
       non-empty (spec §8.8).
-- [ ] Continuous edit-save: persist text on nav and on hide.
-- [ ] Outside-tap hides sheet; drop current comment only if its field is empty.
-- [ ] Copy: write combined prompt via `LocalClipboardManager`, clear, close,
+- [x] Continuous edit-save: text is live `WidgetComment.text` state, so nav/hide
+      need no explicit save; empty-current drop handled on hide.
+- [x] Outside-tap hides sheet; drop current comment only if its field is empty.
+- [x] Copy: write combined prompt via injected clipboard writer, clear, close,
       snackbar. Clear All: empty + close. Trash: remove current, show neighbour
       or close.
-- [ ] **Tests (Compose UI):** accumulate, navigate, empty-field drop,
-      copy-then-clear, never selects own overlay. *(AC: §11
+- [x] **Tests (Compose UI):** accumulate, navigate, empty-field drop,
+      copy-then-clear, never selects own overlay (5 Robolectric tests). *(AC: §11
       accumulate/copy/clear/trash, no self)*
 
 ## Phase 6 — Wire UiCommenter  ·  `:ui-commenter` `UiCommenter.kt`
