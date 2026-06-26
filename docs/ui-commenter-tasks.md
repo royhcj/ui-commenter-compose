@@ -1,0 +1,144 @@
+# UI Commenter (Compose) — Task Checklist
+
+Actionable breakdown of [`ui-commenter-plan.md`](ui-commenter-plan.md). Phases
+match the plan. Each task notes its file/module and the acceptance check it
+serves. Check items off as they land; keep `main` green (`assembleDebug` +
+tests) after each.
+
+Legend: `[ ]` todo · `[~]` in progress · `[x]` done.
+
+---
+
+## Phase 0 — Project scaffold  ·  standard Android library
+
+- [ ] Gradle wrapper + root `build.gradle.kts` / `settings.gradle.kts` /
+      `gradle.properties`.
+- [ ] `gradle/libs.versions.toml` version catalog: AGP, Kotlin, Compose BOM,
+      Compose compiler, Material 3, `ui-tooling-data`, test libs.
+- [ ] `:ui-commenter` library module (`com.android.library`, namespace
+      `tw.larvata.uicommenter`, Compose enabled, depends on `ui-tooling-data`).
+- [ ] `:ui-commenter-noop` module exposing the identical `UiCommenter` signature
+      with body `content()` (no tooling dep).
+- [ ] `:sample` app module (`com.android.application`) wiring `UiCommenter`.
+- [ ] Stub `UiCommenter(enabled, config, content)` in both modules behind the
+      `enabled && BuildConfig.DEBUG` gate.
+- [ ] **Build:** `./gradlew :ui-commenter:assemble :sample:assembleDebug`
+      succeeds. *(AC: §11 wrap-only integration)*
+
+## Phase 1 — PromptFormatter  ·  `:ui-commenter` `format/PromptFormatter.kt`
+
+- [ ] `build(WidgetComment)` → single-composable prompt (spec §7 exact layout).
+- [ ] `buildAll(List<WidgetComment>)` → count header + numbered blocks.
+- [ ] Resolve `<appName>` from `config.appName`, else generic "Android app".
+- [ ] Route through `config.promptBuilder` when non-null (full override).
+- [ ] Omit the `Tag:` line when no test tag; render degraded note when
+      `!hasLocation`.
+- [ ] **Tests (JVM):** golden strings — single, multiple, no-tag, degraded,
+      custom `promptBuilder`. *(AC: §11 appName/promptBuilder, prompt format)*
+
+## Phase 2 — CompositionInspector  ·  `:ui-commenter` `capture/CompositionInspector.kt`
+
+- [ ] `resolve(group, ancestors) → SelectedWidget`: read `SourceLocation`
+      behind one scoped `@OptIn(UiToolingDataApi::class)`.
+- [ ] Tolerant read of `location` (missing fields → null, never throws).
+- [ ] `name` from `group.name`; `testTag` recovered from `modifierInfo`;
+      `bounds` from `group.box`.
+- [ ] Build `ancestry` (nearest local ancestor names, capped at
+      `config.maxAncestors`).
+- [ ] Local-source heuristic (spec §6.3): exclude `androidx.compose.*`/AndroidX
+      UI, known libraries, and `ui-commenter` itself.
+- [ ] Honor `config.localSourcePredicate` override when provided.
+- [ ] **Tests (JVM):** source classification (runtime / library / self / local),
+      relativize, tolerant parse against fixtures. *(AC: §11 File line, never
+      selects self, override)*
+
+## Phase 2.5 — Capture spike  ·  `:sample` debug screen
+
+- [ ] Provide `LocalInspectionTables` around a sample subtree; read the populated
+      `CompositionData`.
+- [ ] Walk the `Group` tree; log the source location + box of a known composable.
+- [ ] **Exit gate (manual, emulator):** a tap point resolves to the right local
+      group with a correct `File: *.kt:line`. If not, revisit spec §13 before UI.
+      *(AC: §11 debug run correct `File:` line — proven early)*
+
+## Phase 3 — WidgetLocator  ·  `:ui-commenter` `capture/WidgetLocator.kt`
+
+- [ ] Collect `Group`s whose `box` contains the point, deepest-first (geometric,
+      not consumption-based).
+- [ ] Resolve hit → nearest **local** group; accept the deepest local group
+      (spec §6 self/SDK filter).
+- [ ] **Tests (JVM):** constructed group tree — nested leaf returns the leaf; a
+      full-screen non-local wrapper is skipped for content beneath. *(AC: §11
+      highlight correct composable)*
+
+## Phase 4 — CommentPanel  ·  `:ui-commenter` `ui/CommentPanel.kt`
+
+- [ ] Controlled sheet: read-only identity block (name, tag, path, location).
+- [ ] Text field bound to current comment; edits surface via callback.
+- [ ] Top row: title · prev · `INDEX/TOTAL` · next · trash (spec §8.4).
+- [ ] Bottom row: Clear All (left) · Copy Prompt (right) (spec §8.5).
+- [ ] All actions are callbacks; no capture/clipboard coupling in the panel.
+- [ ] **Tests (Compose UI):** nav changes index, edit persists across nav,
+      trash/clear/copy callbacks fire. *(AC: §11 prev/next, edits survive)*
+
+## Phase 5 — Controller + Overlay  ·  `:ui-commenter` `CommenterController.kt`, `ui/CommenterOverlay.kt`
+
+- [ ] `CommenterController`: select-mode flag, comment `mutableStateListOf`,
+      current index, highlight `Rect`.
+- [ ] Full-screen overlay `Box` over `content()`; `pointerInput` intercepts taps
+      **only when armed**; passthrough otherwise.
+- [ ] Highlight drawn via `drawBehind`/`Canvas` from the selected `bounds`.
+- [ ] Own `MaterialTheme` chrome from `config.colorScheme` else
+      `isSystemInDarkTheme()` (spec §8.9).
+- [ ] Tap → resolve → append comment, draw highlight, show panel at new item.
+- [ ] Draggable toggle FAB; count badge + re-open mini-FAB when hidden &
+      non-empty (spec §8.8).
+- [ ] Continuous edit-save: persist text on nav and on hide.
+- [ ] Outside-tap hides sheet; drop current comment only if its field is empty.
+- [ ] Copy: write combined prompt via `LocalClipboardManager`, clear, close,
+      snackbar. Clear All: empty + close. Trash: remove current, show neighbour
+      or close.
+- [ ] **Tests (Compose UI):** accumulate, navigate, empty-field drop,
+      copy-then-clear, never selects own overlay. *(AC: §11
+      accumulate/copy/clear/trash, no self)*
+
+## Phase 6 — Wire UiCommenter  ·  `:ui-commenter` `UiCommenter.kt`
+
+- [ ] Replace the stub: provide `LocalInspectionTables` + mount
+      `CommenterOverlay` over `content()` when `enabled && BuildConfig.DEBUG`.
+- [ ] Pass `config` through to overlay/formatter/locator/inspector.
+- [ ] Keep `:ui-commenter-noop` `UiCommenter` as bare `content()`.
+- [ ] **Manual (emulator/device):** tap real composables, verify `File:`
+      `*.kt:line` correctness, self-exclusion, degraded mode. *(AC: §11 debug run
+      highlights + prompt)*
+
+## Phase 7 — Harden & release-prep
+
+- [ ] `./gradlew lint` → zero warnings (the one `@OptIn` excepted).
+- [ ] Verify release links no tooling: `:sample` release build uses the no-op,
+      mounts no overlay, makes no tooling calls (spec §11). *(AC: §11 release
+      safety)*
+- [ ] Flesh out `:sample` with a few varied commentable composables (Card +
+      Button, ListItem, Chips, Icons).
+- [ ] Write `README.md` (debug/release split, wrap, config, `promptBuilder` /
+      `localSourcePredicate` examples); verify links.
+- [ ] Add `CHANGELOG.md` (0.1.0 entry) and `LICENSE` (MIT).
+- [ ] Configure `maven-publish`; pin & document Compose BOM / Kotlin / AGP range
+      and the experimental symbols to re-verify on upgrades (spec §10).
+- [ ] (Optional) CI: `assemble` + `lint` + unit tests on the supported toolchain.
+
+---
+
+## Acceptance criteria coverage (spec §11)
+
+| Criterion | Covered by |
+| --- | --- |
+| Wrap-only integration, no other host change | Phase 0, 6 |
+| Debug run: tap highlights + correct `File:` line | Phases 2, 2.5, 3, 6 |
+| Copy places prompt on clipboard | Phases 1, 5 |
+| Accumulate · prev/next · edits survive · copy-all | Phases 4, 5 |
+| Clear All / trash / outside-tap empty-drop | Phases 4, 5 |
+| Never selects own overlay/FABs | Phase 2 (self-exclude) + 5 |
+| `appName` / `promptBuilder` / `highlightColor` / `colorScheme` | Phases 1, 5 |
+| `enabled=false` & release: no overlay, no-op linked | Phases 0, 6, 7 |
+| `lint` clean; sample builds + runs | Phases 6, 7 |
