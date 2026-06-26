@@ -69,12 +69,13 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done.
 
 ## Phase 3 — WidgetLocator  ·  `:ui-commenter` `capture/WidgetLocator.kt`
 
-- [ ] Collect `Group`s whose `box` contains the point, deepest-first (geometric,
+- [x] Collect `Group`s whose `box` contains the point, deepest-first (geometric,
       not consumption-based).
-- [ ] Resolve hit → nearest **local** group; accept the deepest local group
-      (spec §6 self/SDK filter).
-- [ ] **Tests (JVM):** constructed group tree — nested leaf returns the leaf; a
-      full-screen non-local wrapper is skipped for content beneath. *(AC: §11
+- [x] Resolve hit → nearest **local** group; accept the deepest local group
+      (spec §6 self/SDK filter). Ties broken by smallest area (most specific).
+- [x] **Tests (JVM):** constructed group tree — nested leaf returns the leaf; a
+      full-screen non-local wrapper is skipped for content beneath; deepest-local
+      over deeper-framework; tie-break; null/zero boxes. 7 tests. *(AC: §11
       highlight correct composable)*
 
 ## Phase 4 — CommentPanel  ·  `:ui-commenter` `ui/CommentPanel.kt`
