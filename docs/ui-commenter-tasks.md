@@ -38,19 +38,20 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done.
 
 ## Phase 2 — CompositionInspector  ·  `:ui-commenter` `capture/CompositionInspector.kt`
 
-- [ ] `resolve(group, ancestors) → SelectedWidget`: read `SourceLocation`
+- [x] `resolve(group, ancestors) → SelectedWidget`: read `SourceLocation`
       behind one scoped `@OptIn(UiToolingDataApi::class)`.
-- [ ] Tolerant read of `location` (missing fields → null, never throws).
-- [ ] `name` from `group.name`; `testTag` recovered from `modifierInfo`;
+- [x] Tolerant read of `location` (missing fields → null, never throws).
+- [x] `name` from `group.name`; `testTag` recovered from `modifierInfo`;
       `bounds` from `group.box`.
-- [ ] Build `ancestry` (nearest local ancestor names, capped at
+- [x] Build `ancestry` (nearest local ancestor names, capped at
       `config.maxAncestors`).
-- [ ] Local-source heuristic (spec §6.3): exclude `androidx.compose.*`/AndroidX
+- [x] Local-source heuristic (spec §6.3): exclude `androidx.compose.*`/AndroidX
       UI, known libraries, and `ui-commenter` itself.
-- [ ] Honor `config.localSourcePredicate` override when provided.
-- [ ] **Tests (JVM):** source classification (runtime / library / self / local),
+- [x] Honor `config.localSourcePredicate` override when provided.
+- [x] **Tests (JVM):** source classification (runtime / library / self / local),
       relativize, tolerant parse against fixtures. *(AC: §11 File line, never
-      selects self, override)*
+      selects self, override)* — classification + override covered by
+      `SourceClassifierTest`; real-tree `resolve()` validated in Phase 2.5/6.
 
 ## Phase 2.5 — Capture spike  ·  `:sample` debug screen
 
