@@ -1,0 +1,1 @@
+This compose package allows user to pick a widget and add comments to it on an Android Compose app. Comments to widgets are copied to clipboard as a prompt so that user can paste the prompt to their coding agent.
