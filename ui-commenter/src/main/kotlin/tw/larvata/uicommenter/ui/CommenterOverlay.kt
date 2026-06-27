@@ -45,7 +45,9 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import tw.larvata.uicommenter.CommenterController
 import tw.larvata.uicommenter.UiCommenterConfig
+import tw.larvata.uicommenter.capture.CaptureResult
 import tw.larvata.uicommenter.format.PromptFormatter
+import tw.larvata.uicommenter.model.InspectorData
 import tw.larvata.uicommenter.model.SelectedWidget
 import kotlin.math.roundToInt
 
@@ -62,7 +64,7 @@ import kotlin.math.roundToInt
 internal fun CommenterOverlay(
     config: UiCommenterConfig,
     controller: CommenterController,
-    selectAt: (Offset) -> SelectedWidget?,
+    selectAt: (Offset) -> CaptureResult?,
     copyToClipboard: (String) -> Unit,
     content: @Composable () -> Unit,
 ) {
@@ -106,7 +108,7 @@ internal fun CommenterOverlay(
                         .testTag(TAG_INTERCEPTOR)
                         .pointerInput(Unit) {
                             detectTapGestures { offset ->
-                                selectAt(offset)?.let { controller.addSelection(it) }
+                                selectAt(offset)?.let { controller.addSelection(it.widget, it.inspector) }
                             }
                         },
                 )
@@ -151,7 +153,32 @@ internal fun CommenterOverlay(
                                 controller.clearAll()
                                 scope.launch { snackbarHostState.showSnackbar("Copied prompt to clipboard") }
                             },
+                            onInspect = controller::openInspector,
                         )
+                    }
+
+                    // Inspector sheet, layered above the panel with its own
+                    // outside-tap barrier. Closing reveals the panel unchanged.
+                    if (controller.inspectorVisible) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .pointerInput(Unit) {
+                                    detectTapGestures { controller.closeInspector() }
+                                }
+                                .testTag(TAG_INSPECTOR_SCRIM),
+                        )
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+                            WidgetInspectorSheet(
+                                widget = current.widget,
+                                data = current.inspector,
+                                onClose = controller::closeInspector,
+                                onCopy = {
+                                    copyToClipboard(inspectorDetails(current.widget, current.inspector))
+                                    scope.launch { snackbarHostState.showSnackbar("Copied inspector details") }
+                                },
+                            )
+                        }
                     }
                 }
             }
@@ -235,3 +262,30 @@ internal const val TAG_HINT = "uicommenter_hint"
 internal const val TAG_SCRIM = "uicommenter_scrim"
 internal const val TAG_TOGGLE = "uicommenter_toggle"
 internal const val TAG_REOPEN = "uicommenter_reopen"
+internal const val TAG_INSPECTOR_SCRIM = "uicommenter_inspector_scrim"
+
+/** Plain-text dump of the inspector's identity + geometry + properties for the clipboard (spec §5.6). */
+internal fun inspectorDetails(widget: SelectedWidget, data: InspectorData?): String = buildString {
+    appendLine("Widget Inspector — ${widget.name}")
+    widget.testTag?.takeIf { it.isNotBlank() }?.let { appendLine("Tag: $it") }
+    if (widget.ancestry.isNotEmpty()) appendLine("Path: ${widget.ancestry.joinToString(" › ")}")
+    appendLine("File: ${widget.relativeLocation ?: "(source location unavailable)"}")
+    val b = widget.bounds
+    appendLine("Size: ${b.width} × ${b.height}")
+    appendLine("Global offset: (${b.left}, ${b.top})")
+    data?.parentBounds?.let { p ->
+        appendLine("Parent box: ${p.width} × ${p.height} @ (${p.left}, ${p.top})")
+    }
+    data?.gaps?.let { g ->
+        appendLine("Gaps t/b/l/r: ${g.top.value} / ${g.bottom.value} / ${g.left.value} / ${g.right.value}")
+    }
+    appendLine("Constraints: not available in Compose tooling.")
+    data?.modifiers?.takeIf { it.isNotEmpty() }?.let { mods ->
+        appendLine("Modifiers:")
+        mods.forEach { appendLine("  ${it.name}${if (it.value.isBlank()) "" else " [${it.value}]"}") }
+    }
+    data?.parameters?.takeIf { it.isNotEmpty() }?.let { params ->
+        appendLine("Parameters:")
+        params.forEach { appendLine("  ${it.name} = ${it.value}${if (it.isDefault) " (default)" else ""}") }
+    }
+}

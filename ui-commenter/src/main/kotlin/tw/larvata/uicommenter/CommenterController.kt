@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.geometry.Rect
+import tw.larvata.uicommenter.model.InspectorData
 import tw.larvata.uicommenter.model.SelectedWidget
 import tw.larvata.uicommenter.model.WidgetComment
 
@@ -32,18 +33,32 @@ internal class CommenterController {
     var highlight: Rect? by mutableStateOf(null)
         private set
 
+    /** Whether the widget inspector sheet is open, layered above the comment panel. */
+    var inspectorVisible: Boolean by mutableStateOf(false)
+        private set
+
     private val _comments: SnapshotStateList<WidgetComment> = emptyList<WidgetComment>().toMutableStateList()
     val comments: List<WidgetComment> get() = _comments
 
     val current: WidgetComment? get() = _comments.getOrNull(currentIndex)
 
     /** A new tap: append a comment for [widget], select it, show the sheet, disarm. */
-    fun addSelection(widget: SelectedWidget) {
-        _comments.add(WidgetComment(widget))
+    fun addSelection(widget: SelectedWidget, inspector: InspectorData? = null) {
+        _comments.add(WidgetComment(widget, text = "", inspector = inspector))
         currentIndex = _comments.lastIndex
         highlight = widget.bounds
         panelVisible = true
         selectMode = false
+    }
+
+    /** Open the inspector sheet for the current selection (no-op when nothing selected). */
+    fun openInspector() {
+        if (current != null) inspectorVisible = true
+    }
+
+    /** Close the inspector sheet, leaving the comment list, index, and highlight intact. */
+    fun closeInspector() {
+        inspectorVisible = false
     }
 
     fun setCurrentText(text: String) {
@@ -67,6 +82,7 @@ internal class CommenterController {
     fun trashCurrent() {
         if (_comments.isEmpty()) return
         _comments.removeAt(currentIndex)
+        inspectorVisible = false
         if (_comments.isEmpty()) {
             closeAndReset()
         } else {
@@ -92,6 +108,7 @@ internal class CommenterController {
             currentIndex = currentIndex.coerceAtMost((_comments.size - 1).coerceAtLeast(0))
         }
         panelVisible = false
+        inspectorVisible = false
         highlight = null
     }
 
@@ -108,12 +125,14 @@ internal class CommenterController {
         selectMode = !selectMode
         if (selectMode) {
             panelVisible = false
+            inspectorVisible = false
             highlight = null
         }
     }
 
     private fun closeAndReset() {
         panelVisible = false
+        inspectorVisible = false
         highlight = null
         currentIndex = 0
     }

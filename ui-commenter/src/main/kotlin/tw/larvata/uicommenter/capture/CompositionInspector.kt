@@ -5,10 +5,13 @@ import androidx.compose.ui.platform.InspectableValue
 import androidx.compose.ui.semantics.SemanticsModifier
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.tooling.data.Group
+import androidx.compose.ui.tooling.data.ParameterInformation
 import androidx.compose.ui.tooling.data.SourceLocation
 import androidx.compose.ui.tooling.data.UiToolingDataApi
 import androidx.compose.ui.unit.IntRect
 import tw.larvata.uicommenter.UiCommenterConfig
+import tw.larvata.uicommenter.model.InspectorData
+import tw.larvata.uicommenter.model.PropertyRow
 import tw.larvata.uicommenter.model.SelectedWidget
 import tw.larvata.uicommenter.model.SourceContext
 
@@ -40,6 +43,62 @@ internal class CompositionInspector(private val config: UiCommenterConfig) {
             ancestry = path,
             bounds = boundsOf(group),
         )
+    }
+
+    /**
+     * Snapshot the richer inspector data for [group] (the selected leaf) at
+     * selection time (spec §6.2). [localAncestors] is the chain of enclosing
+     * **local** groups, outermost first; the nearest (last) supplies the parent box.
+     * Tolerant throughout: any missing/odd field degrades to an empty list or null,
+     * never throws.
+     */
+    fun inspect(group: Group, localAncestors: List<Group>): InspectorData {
+        val parent = localAncestors.lastOrNull()
+        return InspectorData(
+            parentBounds = parent?.let { boundsOf(it) }?.takeIf { it != Rect.Zero },
+            parentName = parent?.let { nameOf(it) },
+            selectedBounds = boundsOf(group),
+            parameters = parameterRows(group),
+            modifiers = modifierRows(group),
+            groupKind = try {
+                group::class.simpleName
+            } catch (_: Throwable) {
+                null
+            },
+        )
+    }
+
+    /**
+     * One [PropertyRow] per call parameter from `group.parameters`
+     * (`ParameterInformation`): `name`, `value.toString()`, and
+     * `fromDefault → isDefault` (spec §6.5). Tolerant: missing → empty list.
+     */
+    private fun parameterRows(group: Group): List<PropertyRow> =
+        try {
+            group.parameters.map { toPropertyRow(it) }
+        } catch (_: Throwable) {
+            emptyList()
+        }
+
+    /**
+     * One [PropertyRow] per applied modifier from `group.modifierInfo`. When the
+     * modifier is an [InspectableValue], use its `nameFallback` and join its
+     * `inspectableElements` name=value pairs as the value; otherwise fall back to
+     * the class simple name (spec §6.5). Same tolerance as [testTagOf].
+     */
+    private fun modifierRows(group: Group): List<PropertyRow> {
+        val modifiers = try {
+            group.modifierInfo
+        } catch (_: Throwable) {
+            return emptyList()
+        }
+        return modifiers.mapNotNull { info ->
+            try {
+                toModifierRow(info.modifier)
+            } catch (_: Throwable) {
+                null
+            }
+        }
     }
 
     /** Whether [group] belongs to the host app's own source (spec §6.3). */
@@ -155,4 +214,37 @@ internal class CompositionInspector(private val config: UiCommenterConfig) {
     private companion object {
         const val UNKNOWN_NAME = "Composable"
     }
+}
+
+private const val UNNAMED_PARAM = "(arg)"
+
+/**
+ * Map a [ParameterInformation] to a [PropertyRow]: `fromDefault → isDefault`, the
+ * stringified value (null-tolerant), and a placeholder for blank names. Pure, so it
+ * is JVM-unit-testable from a constructed fixture.
+ */
+@OptIn(UiToolingDataApi::class)
+internal fun toPropertyRow(param: ParameterInformation): PropertyRow =
+    PropertyRow(
+        name = param.name?.takeIf { it.isNotBlank() } ?: UNNAMED_PARAM,
+        value = runCatching { param.value?.toString() }.getOrNull() ?: "null",
+        isDefault = param.fromDefault,
+    )
+
+/**
+ * Map an applied modifier to a [PropertyRow]. An [InspectableValue] yields its
+ * `nameFallback` plus its `inspectableElements` as a `name=value` join; anything
+ * else falls back to the class simple name with an empty value. Pure and tolerant.
+ */
+internal fun toModifierRow(modifier: Any): PropertyRow? {
+    val inspectable = modifier as? InspectableValue
+    if (inspectable != null) {
+        val name = inspectable.nameFallback?.takeIf { it.isNotBlank() }
+            ?: modifier.javaClass.simpleName
+        val value = inspectable.inspectableElements
+            .joinToString(", ") { "${it.name}=${runCatching { it.value?.toString() }.getOrNull() ?: "null"}" }
+        return PropertyRow(name = name, value = value)
+    }
+    val simpleName = modifier.javaClass.simpleName.takeIf { it.isNotBlank() } ?: return null
+    return PropertyRow(name = simpleName, value = "")
 }

@@ -4,9 +4,12 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.rememberScrollState
@@ -75,6 +78,10 @@ fun SampleScreen() {
             ButtonRow()
             ChipRow()
             ProfileListItem()
+            // Rich target for the Widget Inspector: explicit + default params and
+            // several modifiers (padding/size/background/testTag) make for a varied
+            // property table and a clear box diagram inside its parent Column.
+            InspectorDemoCard(title = "Inspect me")
         }
     }
 }
@@ -111,6 +118,31 @@ fun ChipRow() {
             onClick = { selected = !selected },
             label = { Text("Filter") },
         )
+    }
+}
+
+@Composable
+fun InspectorDemoCard(
+    title: String,
+    subtitle: String = "default subtitle",
+    highlighted: Boolean = false,
+) {
+    val container = if (highlighted) {
+        MaterialTheme.colorScheme.primaryContainer
+    } else {
+        MaterialTheme.colorScheme.surfaceVariant
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(96.dp)
+            .background(container, MaterialTheme.shapes.medium)
+            .padding(16.dp)
+            .testTag("inspector_demo_card"),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(title, style = MaterialTheme.typography.titleMedium)
+        Text(subtitle, style = MaterialTheme.typography.bodyMedium)
     }
 }
 
