@@ -4,6 +4,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.tooling.data.Group
 import androidx.compose.ui.tooling.data.UiToolingDataApi
 import androidx.compose.ui.unit.IntRect
+import tw.larvata.uicommenter.model.InspectorData
 import tw.larvata.uicommenter.model.SelectedWidget
 
 /**
@@ -23,11 +24,11 @@ internal class WidgetLocator(private val inspector: CompositionInspector) {
      * composition off [view]. Keeps all `ui-tooling-data` types inside this
      * package so callers (e.g. `UiCommenter`) need no opt-in.
      */
-    fun locateAt(view: android.view.View, point: Offset): SelectedWidget? =
+    fun locateAt(view: android.view.View, point: Offset): CaptureResult? =
         locate(readCompositionRoots(view), point)
 
     /** Resolve the composable at [point] (root/window pixels), or null if none local. */
-    fun locate(roots: List<Group>, point: Offset): SelectedWidget? {
+    fun locate(roots: List<Group>, point: Offset): CaptureResult? {
         val hit = deepestLocalHit(
             roots = roots,
             point = point,
@@ -36,7 +37,10 @@ internal class WidgetLocator(private val inspector: CompositionInspector) {
             isLocal = { inspector.isLocal(it) },
         ) ?: return null
         val localAncestors = hit.path.filter { inspector.isLocal(it) }
-        return inspector.resolve(hit.group, localAncestors)
+        return CaptureResult(
+            widget = inspector.resolve(hit.group, localAncestors),
+            inspector = inspector.inspect(hit.group, localAncestors),
+        )
     }
 
     private fun boxOrNull(group: Group): IntRect? =
@@ -46,6 +50,16 @@ internal class WidgetLocator(private val inspector: CompositionInspector) {
             null
         }
 }
+
+/**
+ * The capture output for one tap: the public [SelectedWidget] plus the internal
+ * [InspectorData] snapshot taken at the same moment (spec §6.2). Internal so the
+ * inspector data never widens the exported API.
+ */
+internal data class CaptureResult(
+    val widget: SelectedWidget,
+    val inspector: InspectorData?,
+)
 
 /** A containing group together with its ancestor path (outermost first, excluding itself). */
 internal data class HitResult<T>(val group: T, val path: List<T>)

@@ -17,6 +17,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import tw.larvata.uicommenter.CommenterController
 import tw.larvata.uicommenter.UiCommenterConfig
+import tw.larvata.uicommenter.capture.CaptureResult
 import tw.larvata.uicommenter.model.SelectedWidget
 
 @RunWith(RobolectricTestRunner::class)
@@ -38,7 +39,7 @@ class CommenterOverlayTest {
             CommenterOverlay(
                 config = UiCommenterConfig(),
                 controller = controller,
-                selectAt = { widget("Button") },
+                selectAt = { CaptureResult(widget("Button"), null) },
                 copyToClipboard = {},
             ) { Text("host") }
         }

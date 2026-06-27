@@ -45,8 +45,8 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import tw.larvata.uicommenter.CommenterController
 import tw.larvata.uicommenter.UiCommenterConfig
+import tw.larvata.uicommenter.capture.CaptureResult
 import tw.larvata.uicommenter.format.PromptFormatter
-import tw.larvata.uicommenter.model.SelectedWidget
 import kotlin.math.roundToInt
 
 /**
@@ -62,7 +62,7 @@ import kotlin.math.roundToInt
 internal fun CommenterOverlay(
     config: UiCommenterConfig,
     controller: CommenterController,
-    selectAt: (Offset) -> SelectedWidget?,
+    selectAt: (Offset) -> CaptureResult?,
     copyToClipboard: (String) -> Unit,
     content: @Composable () -> Unit,
 ) {
@@ -106,7 +106,7 @@ internal fun CommenterOverlay(
                         .testTag(TAG_INTERCEPTOR)
                         .pointerInput(Unit) {
                             detectTapGestures { offset ->
-                                selectAt(offset)?.let { controller.addSelection(it) }
+                                selectAt(offset)?.let { controller.addSelection(it.widget, it.inspector) }
                             }
                         },
                 )

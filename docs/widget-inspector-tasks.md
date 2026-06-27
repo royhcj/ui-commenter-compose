@@ -29,15 +29,15 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done.
 
 ## Phase 1 — Thread the snapshot through capture → state
 
-- [ ] `WidgetLocator.locate` builds `InspectorData` from the hit `Group` + local
+- [x] `WidgetLocator.locate` builds `InspectorData` from the hit `Group` + local
       path and carries it alongside the `SelectedWidget` (no `SelectedWidget`
       change).
-- [ ] `model/WidgetComment.kt`: add `internal val inspector: InspectorData?`
+- [x] `model/WidgetComment.kt`: add `internal val inspector: InspectorData?`
       (no exported API change). *(spec §6.2, §10)*
-- [ ] `CommenterController`: `inspectorVisible` state + `openInspector()` /
+- [x] `CommenterController`: `inspectorVisible` state + `openInspector()` /
       `closeInspector()`, independent of `panelVisible`; reset on
       `clearAll`/`trashCurrent`/`hidePanel` as appropriate.
-- [ ] **Tests (JVM):** open/close transitions; `closeInspector` leaves list,
+- [x] **Tests (JVM):** open/close transitions; `closeInspector` leaves list,
       index, and highlight intact. *(AC: dismiss returns with selection intact)*
 
 ## Phase 1.5 — Parameters spike on a real composition (emulator)
