@@ -48,6 +48,31 @@ flags, no module conventions. A small draggable FAB toggles "select mode"; tap a
 composable to add a comment; accumulate several; then **Copy Prompt** puts a
 single combined prompt on the clipboard.
 
+## Widget Inspector
+
+The comment sheet's identity block has a ruler **inspect button** (top-right). It
+opens a read-only **Widget Inspector** sheet for the currently selected
+composable — a Compose take on Android Studio's Layout Inspector / Flutter
+DevTools' Layout Explorer:
+
+- a **box diagram** drawing the composable nested inside its nearest local
+  parent, with the selected `w`/`h` and the per-side gaps;
+- the **identity** (name, tag, path, file:line) and **geometry** (size, global
+  offset, parent box, per-side gaps);
+- the **modifiers** chain (`Modifier.*`) and the composable's **parameters**
+  (`name → value`), with parameters left at their **default** badged and
+  de-emphasized.
+
+It is purely diagnostic: read-only, no prompt output, no change to the capture or
+copy pipeline. The data is a snapshot frozen at selection time, so it never goes
+stale on a recomposition. Dismiss it (close button or outside tap) to return to
+the comment panel with the same composable still selected. Two honest
+Compose-vs-Flutter differences: incoming **`BoxConstraints` are not available**
+from `ui-tooling-data` (shown as a one-line note, never faked), and
+parameters/modifiers depend on compiler source information just like file
+locations — when absent, the sheet still shows geometry + modifiers and notes the
+gap.
+
 ## Configuration
 
 All fields of `UiCommenterConfig` have sensible defaults:

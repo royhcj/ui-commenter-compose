@@ -94,15 +94,17 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done.
 
 ## Phase 5 — Sample + harden
 
-- [ ] Add a sample composable with explicit + default parameters and a few
-      modifiers for a rich inspector table.
-- [ ] **Manual (emulator):** select → inspect → diagram matches on-screen layout;
+- [x] Add a sample composable with explicit + default parameters and a few
+      modifiers for a rich inspector table. (`InspectorDemoCard` in the sample.)
+- [~] **Manual (emulator):** select → inspect → diagram matches on-screen layout;
       parameters/modifiers read correctly; default badge shows; close returns
-      cleanly. *(AC: emulator demo)*
-- [ ] `./gradlew lint` → zero warnings (existing `@OptIn` excepted).
-- [ ] Re-confirm release/no-op links none of the inspector code (all in
+      cleanly. *(AC: emulator demo)* — pending a device/emulator (no `adb` in this
+      env); covered by Robolectric render + open/close round-trip tests meanwhile.
+- [x] `./gradlew lint` → zero warnings (existing `@OptIn` excepted). ("No Issues
+      Found".)
+- [x] Re-confirm release/no-op links none of the inspector code (all in
       `:ui-commenter`; no-op untouched). *(AC: release safety / no API change)*
-- [ ] Update `README.md` (inspector overview + constraints/parameters caveats)
+- [x] Update `README.md` (inspector overview + constraints/parameters caveats)
       and `CHANGELOG.md`.
 
 ---
