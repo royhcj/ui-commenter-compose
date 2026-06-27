@@ -16,8 +16,8 @@ Use a LeakCanary-style debug/release split so release builds link **nothing**:
 
 ```kotlin
 dependencies {
-    debugImplementation("tw.larvata:ui-commenter:0.1.0")
-    releaseImplementation("tw.larvata:ui-commenter-noop:0.1.0")
+    debugImplementation("io.github.royhcj:ui-commenter:0.1.0")
+    releaseImplementation("io.github.royhcj:ui-commenter-noop:0.1.0")
 }
 ```
 

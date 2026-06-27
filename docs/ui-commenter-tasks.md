@@ -16,7 +16,7 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done.
 - [x] `gradle/libs.versions.toml` version catalog: AGP, Kotlin, Compose BOM,
       Compose compiler, Material 3, `ui-tooling-data`, test libs.
 - [x] `:ui-commenter` library module (`com.android.library`, namespace
-      `tw.larvata.uicommenter`, Compose enabled, depends on `ui-tooling-data`).
+      `io.github.royhcj.uicommenter`, Compose enabled, depends on `ui-tooling-data`).
 - [x] `:ui-commenter-noop` module exposing the identical `UiCommenter` signature
       with body `content()` (no tooling dep).
 - [x] `:sample` app module (`com.android.application`) wiring `UiCommenter`.

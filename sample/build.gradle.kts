@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "tw.larvata.uicommenter.sample"
+    namespace = "io.github.royhcj.uicommenter.sample"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "tw.larvata.uicommenter.sample"
+        applicationId = "io.github.royhcj.uicommenter.sample"
         minSdk = 24
         targetSdk = 35
         versionCode = 1

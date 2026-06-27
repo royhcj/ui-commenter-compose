@@ -40,8 +40,8 @@ Initial release. Compose port of the Flutter `ui_commenter` package.
   single combined `Copy Prompt`.
 - `UiCommenterConfig`: `appName`, `promptBuilder`, `highlightColor`,
   `localSourcePredicate`, `maxAncestors`, `colorScheme`.
-- LeakCanary-style debug/release split: real `tw.larvata:ui-commenter` (debug) +
-  `tw.larvata:ui-commenter-noop` (release) so release builds link no tooling
+- LeakCanary-style debug/release split: real `io.github.royhcj:ui-commenter` (debug) +
+  `io.github.royhcj:ui-commenter-noop` (release) so release builds link no tooling
   classes and mount no overlay.
 - `InspectorInitializer` ContentProvider enables Compose inspector info at
   process start (debug only), so capture works with no host code beyond the wrap.

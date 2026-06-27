@@ -4,7 +4,7 @@
 
 The **Widget Inspector** is an in-app, **debug-only** detail view for the
 composable the developer has currently selected in `ui-commenter`. Today the
-comment sheet ([CommentPanel.kt](../ui-commenter/src/main/kotlin/tw/larvata/uicommenter/ui/CommentPanel.kt))
+comment sheet ([CommentPanel.kt](../ui-commenter/src/main/kotlin/io/github/royhcj/uicommenter/ui/CommentPanel.kt))
 shows a compact identity block (Name / Tag / Path / File). This feature adds a
 way to drill into a much richer view of the **same selected composable** — its
 measured geometry, its relationship to its parent, the modifiers applied to it,
@@ -43,7 +43,7 @@ release builds link nothing.
 ## 2. Goals
 
 - Add an **inspect button** to the top-right of the identity block in the comment
-  panel ([CommentPanel.kt](../ui-commenter/src/main/kotlin/tw/larvata/uicommenter/ui/CommentPanel.kt),
+  panel ([CommentPanel.kt](../ui-commenter/src/main/kotlin/io/github/royhcj/uicommenter/ui/CommentPanel.kt),
   `IdentityBlock`).
   - Circular `IconButton` using the tool accent, icon **`Icons.Default.Straighten`**
     (ruler — pairs with the box-diagram emphasis), tooltip/`contentDescription`
@@ -175,7 +175,7 @@ The inspector needs slightly more than `SelectedWidget` carries today
 
 ### 6.1 Reuse `SelectedWidget` for identity + geometry (already captured)
 `name`, `testTag`, `ancestry`, `relativeLocation`, and `bounds` are already on
-[SelectedWidget.kt](../ui-commenter/src/main/kotlin/tw/larvata/uicommenter/model/SelectedWidget.kt)
+[SelectedWidget.kt](../ui-commenter/src/main/kotlin/io/github/royhcj/uicommenter/model/SelectedWidget.kt)
 and require no changes. They feed §5.3 and the selected box of the diagram.
 
 ### 6.2 Capture an `InspectorData` snapshot at selection time
@@ -276,7 +276,7 @@ box-diagram use case without them.
 ## 8. Theming
 
 The inspector sheet renders inside the overlay's existing tool `MaterialTheme`
-([CommenterOverlay.kt](../ui-commenter/src/main/kotlin/tw/larvata/uicommenter/ui/CommenterOverlay.kt),
+([CommenterOverlay.kt](../ui-commenter/src/main/kotlin/io/github/royhcj/uicommenter/ui/CommenterOverlay.kt),
 `toolScheme` from `config.colorScheme` else `isSystemInDarkTheme()`), so it
 follows the host light/dark intent with the configured override. The diagram pulls
 all colors from `MaterialTheme.colorScheme` plus `config.highlightColor`, the same

@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "tw.larvata.uicommenter"
+    namespace = "io.github.royhcj.uicommenter"
     compileSdk = 35
 
     publishing {
@@ -78,7 +78,7 @@ dependencies {
 publishing {
     publications {
         register<MavenPublication>("release") {
-            groupId = "tw.larvata"
+            groupId = "io.github.royhcj"
             artifactId = "ui-commenter"
             version = "0.1.0"
             afterEvaluate { from(components["release"]) }

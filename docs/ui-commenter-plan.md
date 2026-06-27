@@ -42,7 +42,7 @@ Create the Gradle project the standard way so the rest has structure.
 - Gradle wrapper, root `build.gradle.kts`, `settings.gradle.kts`,
   `gradle.properties`, and a `gradle/libs.versions.toml` version catalog (AGP,
   Kotlin, Compose BOM, Compose compiler).
-- `:ui-commenter` (`com.android.library`, namespace `tw.larvata.uicommenter`),
+- `:ui-commenter` (`com.android.library`, namespace `io.github.royhcj.uicommenter`),
   `:ui-commenter-noop`, and `:sample` (`com.android.application`) modules.
 - Compose enabled in library + sample; `:ui-commenter` depends on
   `androidx.compose.ui:ui-tooling-data`.

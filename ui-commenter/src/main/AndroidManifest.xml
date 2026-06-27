@@ -5,7 +5,7 @@
         <!-- Debug-only startup hook: enables Compose inspector info before any
              activity composes (merged into the host's debug APK). -->
         <provider
-            android:name="tw.larvata.uicommenter.InspectorInitializer"
+            android:name="io.github.royhcj.uicommenter.InspectorInitializer"
             android:authorities="${applicationId}.uicommenter-inspector-init"
             android:enabled="true"
             android:exported="false" />

@@ -150,8 +150,8 @@ capture-coupled classes (`WidgetLocator`, `CompositionInspector`,
 // settings.gradle.kts / version catalog: add the dependency.
 // Debug-only, LeakCanary-style:
 dependencies {
-    debugImplementation("tw.larvata:ui-commenter:0.1.0")
-    releaseImplementation("tw.larvata:ui-commenter-noop:0.1.0")
+    debugImplementation("io.github.royhcj:ui-commenter:0.1.0")
+    releaseImplementation("io.github.royhcj:ui-commenter-noop:0.1.0")
 }
 ```
 
@@ -367,7 +367,7 @@ ui-commenter-compose/
 │   ├── wrapper/                    # Gradle wrapper
 │   └── libs.versions.toml          # version catalog (Compose BOM, AGP, Kotlin)
 ├── ui-commenter/                   # the library (com.android.library)
-│   ├── build.gradle.kts            # namespace tw.larvata.uicommenter; publish config
+│   ├── build.gradle.kts            # namespace io.github.royhcj.uicommenter; publish config
 │   └── src/main/kotlin/...         # §9 files
 ├── ui-commenter-noop/              # release no-op artifact (same public API)
 │   └── src/main/kotlin/...         # UiCommenter just calls content()
@@ -377,10 +377,10 @@ ui-commenter-compose/
 
 - **`:ui-commenter`** — `com.android.library`, depends on Compose UI, Material 3,
   and `androidx.compose.ui:ui-tooling-data` (the capture surface). Published as
-  `tw.larvata:ui-commenter`.
+  `io.github.royhcj:ui-commenter`.
 - **`:ui-commenter-noop`** — exposes the identical `UiCommenter` signature whose
   body is `content()`; carries no tooling dependency. Published as
-  `tw.larvata:ui-commenter-noop`. This is the LeakCanary-style split that
+  `io.github.royhcj:ui-commenter-noop`. This is the LeakCanary-style split that
   guarantees release builds link nothing.
 - **`:sample`** — minimal app demonstrating the wrap and a few commentable
   composables; the manual-test harness on emulator/device.
@@ -472,7 +472,7 @@ ui-commenter-compose/
   path index by scanning the host source set at build time (extra tooling, host
   coupling); (c) emit the `packageHash` to help agents disambiguate. Default is
   (a); revisit if agents misfire on duplicate file names.
-- **Distribution**: public Maven Central (`tw.larvata`) vs. an internal Maven /
+- **Distribution**: public Maven Central (`io.github.royhcj`) vs. an internal Maven /
   Git dependency.
 - **Theme inheritance**: whether to attempt reading the host `MaterialTheme`
   (only possible when `UiCommenter` is placed inside it) versus always using the
