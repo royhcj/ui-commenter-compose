@@ -27,11 +27,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -120,6 +117,8 @@ internal fun CommenterOverlay(
                 FabCluster(
                     selectMode = controller.selectMode,
                     commentCount = controller.comments.size,
+                    dragOffset = controller.fabOffset,
+                    onDrag = { controller.fabOffset += it },
                     onToggleSelect = controller::toggleSelectMode,
                     onReopen = controller::reopen,
                 )
@@ -216,23 +215,34 @@ private fun HintChip() {
 private fun FabCluster(
     selectMode: Boolean,
     commentCount: Int,
+    dragOffset: Offset,
+    onDrag: (Offset) -> Unit,
     onToggleSelect: () -> Unit,
     onReopen: () -> Unit,
 ) {
-    var dragOffset by remember { mutableStateOf(Offset.Zero) }
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.BottomEnd) {
         Column(
             modifier = Modifier
                 .offset { IntOffset(dragOffset.x.roundToInt(), dragOffset.y.roundToInt()) }
                 .padding(16.dp)
                 .pointerInput(Unit) {
-                    detectDragGestures { _, drag -> dragOffset += drag }
+                    detectDragGestures { _, drag -> onDrag(drag) }
                 },
             verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalAlignment = Alignment.End,
         ) {
-            // Re-open button (rides the comment-count badge), only when there are
-            // comments and we are not selecting.
+            // Pick-widget button on top.
+            FloatingActionButton(
+                onClick = onToggleSelect,
+                modifier = Modifier.testTag(TAG_TOGGLE),
+            ) {
+                Icon(
+                    imageVector = if (selectMode) Icons.Default.Close else Icons.Default.TouchApp,
+                    contentDescription = if (selectMode) "Exit select mode" else "Select a composable",
+                )
+            }
+            // Edit-comment button underneath (rides the comment-count badge), only
+            // when there are comments and we are not selecting.
             if (commentCount > 0 && !selectMode) {
                 BadgedBox(
                     badge = { Badge { Text("$commentCount") } },
@@ -242,15 +252,6 @@ private fun FabCluster(
                         Icon(Icons.Default.Edit, contentDescription = "Reopen comments")
                     }
                 }
-            }
-            FloatingActionButton(
-                onClick = onToggleSelect,
-                modifier = Modifier.testTag(TAG_TOGGLE),
-            ) {
-                Icon(
-                    imageVector = if (selectMode) Icons.Default.Close else Icons.Default.TouchApp,
-                    contentDescription = if (selectMode) "Exit select mode" else "Select a composable",
-                )
             }
         }
     }

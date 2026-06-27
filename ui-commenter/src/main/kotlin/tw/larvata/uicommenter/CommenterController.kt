@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.toMutableStateList
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import tw.larvata.uicommenter.model.InspectorData
 import tw.larvata.uicommenter.model.SelectedWidget
@@ -36,6 +37,14 @@ internal class CommenterController {
     /** Whether the widget inspector sheet is open, layered above the comment panel. */
     var inspectorVisible: Boolean by mutableStateOf(false)
         private set
+
+    /**
+     * Accumulated drag offset of the FAB cluster, relative to its resting corner.
+     * Held here (not as local [remember] in the cluster) so the dragged position
+     * survives the cluster leaving the composition while the sheet is open — i.e.
+     * the buttons remember where the user left them. In-memory only (spec).
+     */
+    var fabOffset: Offset by mutableStateOf(Offset.Zero)
 
     private val _comments: SnapshotStateList<WidgetComment> = emptyList<WidgetComment>().toMutableStateList()
     val comments: List<WidgetComment> get() = _comments

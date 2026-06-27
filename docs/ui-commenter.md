@@ -314,13 +314,16 @@ replaced via `config.promptBuilder`.
    current comment is dropped if its text field is empty.
 7. Edits are saved continuously: switching comments via prev/next, and hiding
    the sheet, both persist the in-progress text into the list first.
-8. The FAB cluster has two same-size buttons: the **select toggle** and an
-   **edit/reopen** button that re-opens the sheet (with the full list) without
-   adding a new comment.
+8. The FAB cluster has two same-size buttons: the **select toggle** (pick widget)
+   on top and an **edit/reopen** button directly beneath it that re-opens the
+   sheet (with the full list) without adding a new comment.
    - The **comment-count badge** rides the **edit/reopen** button.
    - The edit/reopen button is shown only when the list is non-empty **and** not
      in select mode.
    - While the sheet is open, **both** buttons are hidden.
+   - The cluster is draggable; its dragged position is remembered in memory for
+     the lifetime of the process (it survives the sheet opening/closing), but is
+     not persisted across app restarts.
 9. **Theming.** The tool chrome derives a Material 3 `ColorScheme`: when
    `config.colorScheme` is set it pins that; otherwise it builds a light/dark
    scheme from `isSystemInDarkTheme()`. Because `UiCommenter` may wrap *above*
