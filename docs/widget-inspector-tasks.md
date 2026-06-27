@@ -96,10 +96,17 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done.
 
 - [x] Add a sample composable with explicit + default parameters and a few
       modifiers for a rich inspector table. (`InspectorDemoCard` in the sample.)
-- [~] **Manual (emulator):** select → inspect → diagram matches on-screen layout;
+- [x] **Manual (emulator):** select → inspect → diagram matches on-screen layout;
       parameters/modifiers read correctly; default badge shows; close returns
-      cleanly. *(AC: emulator demo)* — pending a device/emulator (no `adb` in this
-      env); covered by Robolectric render + open/close round-trip tests meanwhile.
+      cleanly. *(AC: emulator demo)* — VERIFIED on Medium_Phone_API_36.1: diagram,
+      identity, geometry (incl. parent box + gaps), and the parameter table with
+      default badges all render live. **Finding:** `Group.parameters` IS populated
+      for host composables (Phase 1.5 unknown resolved — full table, no
+      modifiers-only fallback needed). **Open gap:** the hit groups are Compose
+      `CallGroup`s whose `Group.modifierInfo` is empty, so the dedicated Modifiers
+      section always shows "No modifiers captured" — the modifier chain instead
+      shows up as the `modifier` *parameter*. Follow-up: source modifiers from the
+      group's layout node / `NodeGroup` descendant rather than the CallGroup.
 - [x] `./gradlew lint` → zero warnings (existing `@OptIn` excepted). ("No Issues
       Found".)
 - [x] Re-confirm release/no-op links none of the inspector code (all in
