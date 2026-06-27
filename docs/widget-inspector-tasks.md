@@ -42,12 +42,15 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done.
 
 ## Phase 1.5 — Parameters spike on a real composition (emulator)
 
-- [ ] Extend `CaptureSpikeTest` (`connectedDebugAndroidTest`) to log
+- [x] Extend `CaptureSpikeTest` (`connectedDebugAndroidTest`) to log
       `group.parameters` + `modifierInfo` rows for a known sample composable.
-- [ ] **Exit gate:** a known composable yields a sensible parameter/modifier list
+- [~] **Exit gate:** a known composable yields a sensible parameter/modifier list
       with `fromDefault` populated. If parameters are empty for host code, fall
       back to **modifiers-only** in the property section and note it in the spec.
       *(AC: properties table — proven before UI)*
+      — Test written + compiles; awaiting an emulator/device run (no `adb` in this
+      env). The property UI already degrades to a "no parameters captured" note,
+      so the modifiers-only fallback is in place regardless of the finding.
 
 ## Phase 2 — LayoutBoxDiagram (`Canvas`)
 

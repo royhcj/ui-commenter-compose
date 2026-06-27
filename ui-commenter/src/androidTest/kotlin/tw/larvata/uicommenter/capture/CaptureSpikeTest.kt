@@ -1,5 +1,6 @@
 package tw.larvata.uicommenter.capture
 
+import android.util.Log
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.ComponentActivity
@@ -92,6 +93,55 @@ class CaptureSpikeTest {
         scenario.close()
     }
 
+    /**
+     * Phase 1.5 spike (plan §3): log and assert the richer `InspectorData` snapshot
+     * — `group.parameters` and `group.modifierInfo` rows — for a known composable,
+     * confirming the property table has real data before the UI is built on it.
+     *
+     * Exit gate: the tagged `Text` yields at least a modifier list (it carries
+     * `testTag`); parameters are logged so the modifiers-only fallback decision
+     * (spec §6.5) can be made from the emulator output.
+     */
+    @Test
+    fun knownComposableYieldsParameterAndModifierRows() {
+        val scenario = ActivityScenario.launch(ComponentActivity::class.java)
+        lateinit var activity: ComponentActivity
+        scenario.onActivity {
+            activity = it
+            it.setContent { SpikeTarget() }
+        }
+
+        val inspector = CompositionInspector(UiCommenterConfig())
+        var taggedGroup: Group? = null
+        repeat(40) {
+            InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+            val tables = readInspectionTables(activity)
+            if (tables.isNotEmpty()) {
+                val groups = tables.flatMap { table -> table.asTree().flatten() }
+                taggedGroup = groups.firstOrNull { g ->
+                    inspector.resolve(g, emptyList()).testTag == SPIKE_TAG
+                }
+                if (taggedGroup != null) return@repeat
+            }
+            Thread.sleep(50)
+        }
+
+        assertThat(taggedGroup).isNotNull()
+        val data = inspector.inspect(taggedGroup!!, emptyList())
+
+        Log.i(TAG, "parameters (${data.parameters.size}):")
+        data.parameters.forEach { Log.i(TAG, "  ${it.name} = ${it.value} (default=${it.isDefault})") }
+        Log.i(TAG, "modifiers (${data.modifiers.size}):")
+        data.modifiers.forEach { Log.i(TAG, "  ${it.name} [${it.value}]") }
+
+        // Modifiers must be present — the Text carries at least Modifier.testTag.
+        assertThat(data.modifiers).isNotEmpty()
+        assertThat(data.modifiers.any { it.name.contains("testTag", ignoreCase = true) }).isTrue()
+        assertThat(data.selectedBounds.width).isGreaterThan(0f)
+
+        scenario.close()
+    }
+
     /** Read the `inspection_slot_table_set` tag from the AndroidComposeView. */
     @Suppress("UNCHECKED_CAST")
     private fun readInspectionTables(activity: ComponentActivity): Set<CompositionData> {
@@ -127,5 +177,6 @@ class CaptureSpikeTest {
     private companion object {
         const val THIS_FILE = "CaptureSpikeTest.kt"
         const val SPIKE_TAG = "spike-tag"
+        const val TAG = "CaptureSpike"
     }
 }
