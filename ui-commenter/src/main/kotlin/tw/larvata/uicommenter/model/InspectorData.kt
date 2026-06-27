@@ -16,6 +16,8 @@ import androidx.compose.ui.geometry.Rect
 internal data class InspectorData(
     /** Box of the nearest local parent in root pixels, or null when none. */
     val parentBounds: Rect?,
+    /** Name of the nearest local parent, for the diagram's outer-box label. */
+    val parentName: String? = null,
     /** Box of the selected composable in root pixels (mirror of [SelectedWidget.bounds]). */
     val selectedBounds: Rect,
     /** Call parameters of the composable (`Group.parameters`), one row each. */

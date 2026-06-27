@@ -54,14 +54,14 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done.
 
 ## Phase 2 — LayoutBoxDiagram (`Canvas`)
 
-- [ ] `ui/LayoutBoxDiagram.kt`: `Canvas` drawing parent box + label, hatched gap
+- [x] `ui/LayoutBoxDiagram.kt`: `Canvas` drawing parent box + label, hatched gap
       region, selected box + label, `w`/`h` text, four side-gap labels. *(spec
       §5.2, §7.3)*
-- [ ] Fixed height (≈180–220.dp), letterboxed aspect, clamped for extreme
+- [x] Fixed height (≈180–220.dp), letterboxed aspect, clamped for extreme
       ratios / asymmetric gaps. *(spec §9)*
-- [ ] Colors from the tool theme (accent + muted parent/hatch). *(spec §8)*
-- [ ] Extract rect→diagram-space normalization into a pure, testable function.
-- [ ] **Tests (JVM):** normalization/scaling + gap clamping. *(AC: diagram
+- [x] Colors from the tool theme (accent + muted parent/hatch). *(spec §8)*
+- [x] Extract rect→diagram-space normalization into a pure, testable function.
+- [x] **Tests (JVM):** normalization/scaling + gap clamping. *(AC: diagram
       geometry, graceful degradation)*
 
 ## Phase 3 — WidgetInspectorSheet

@@ -52,9 +52,11 @@ internal class CompositionInspector(private val config: UiCommenterConfig) {
      * Tolerant throughout: any missing/odd field degrades to an empty list or null,
      * never throws.
      */
-    fun inspect(group: Group, localAncestors: List<Group>): InspectorData =
-        InspectorData(
-            parentBounds = localAncestors.lastOrNull()?.let { boundsOf(it) }?.takeIf { it != Rect.Zero },
+    fun inspect(group: Group, localAncestors: List<Group>): InspectorData {
+        val parent = localAncestors.lastOrNull()
+        return InspectorData(
+            parentBounds = parent?.let { boundsOf(it) }?.takeIf { it != Rect.Zero },
+            parentName = parent?.let { nameOf(it) },
             selectedBounds = boundsOf(group),
             parameters = parameterRows(group),
             modifiers = modifierRows(group),
@@ -64,6 +66,7 @@ internal class CompositionInspector(private val config: UiCommenterConfig) {
                 null
             },
         )
+    }
 
     /**
      * One [PropertyRow] per call parameter from `group.parameters`
