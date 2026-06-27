@@ -10,7 +10,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Straighten
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -44,6 +46,7 @@ internal fun CommentPanel(
     onTrash: () -> Unit,
     onClearAll: () -> Unit,
     onCopy: () -> Unit,
+    onInspect: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Surface(
@@ -59,7 +62,7 @@ internal fun CommentPanel(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             TopRow(index, total, onPrev, onNext, onTrash)
-            IdentityBlock(comment)
+            IdentityBlock(comment, onInspect)
             OutlinedTextField(
                 value = comment.text,
                 onValueChange = onTextChange,
@@ -118,15 +121,26 @@ private fun TopRow(
 }
 
 @Composable
-private fun IdentityBlock(comment: WidgetComment) {
+private fun IdentityBlock(comment: WidgetComment, onInspect: () -> Unit) {
     val widget = comment.widget
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        IdentityLine("Name", widget.name)
-        widget.testTag?.takeIf { it.isNotBlank() }?.let { IdentityLine("Tag", it) }
-        if (widget.ancestry.isNotEmpty()) {
-            IdentityLine("Path", widget.ancestry.joinToString(" › "))
+    Row(verticalAlignment = Alignment.Top) {
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            IdentityLine("Name", widget.name)
+            widget.testTag?.takeIf { it.isNotBlank() }?.let { IdentityLine("Tag", it) }
+            if (widget.ancestry.isNotEmpty()) {
+                IdentityLine("Path", widget.ancestry.joinToString(" › "))
+            }
+            IdentityLine("File", widget.relativeLocation ?: "(source location unavailable)")
         }
-        IdentityLine("File", widget.relativeLocation ?: "(source location unavailable)")
+        FilledTonalIconButton(
+            onClick = onInspect,
+            modifier = Modifier.testTag(TAG_INSPECT),
+        ) {
+            Icon(Icons.Default.Straighten, contentDescription = "Inspect widget")
+        }
     }
 }
 
@@ -171,3 +185,4 @@ internal const val TAG_INDICATOR = "uicommenter_indicator"
 internal const val TAG_TRASH = "uicommenter_trash"
 internal const val TAG_CLEAR = "uicommenter_clear"
 internal const val TAG_COPY = "uicommenter_copy"
+internal const val TAG_INSPECT = "uicommenter_inspect"

@@ -66,28 +66,28 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done.
 
 ## Phase 3 — WidgetInspectorSheet
 
-- [ ] `ui/WidgetInspectorSheet.kt`: header (title + ruler icon + name + close),
+- [x] `ui/WidgetInspectorSheet.kt`: header (title + ruler icon + name + close),
       diagram, identity, geometry, modifiers + parameters sections.
-- [ ] Geometry section: size, global offset, parent box, per-side gaps;
+- [x] Geometry section: size, global offset, parent box, per-side gaps;
       constraints **omitted with a note** (not available). *(spec §5.4, §6.4)*
-- [ ] Property rows monospace; **default** parameters badged + de-emphasized.
+- [x] Property rows monospace; **default** parameters badged + de-emphasized.
       *(spec §5.5)*
-- [ ] Controlled/stateless: `SelectedWidget` + `InspectorData` + `onClose`
+- [x] Controlled/stateless: `SelectedWidget` + `InspectorData` + `onClose`
       (+ optional `onCopy`); renders inside the overlay tool `MaterialTheme`.
-- [ ] Fallbacks: no parent → lone box, no gaps; empty bounds → "geometry
+- [x] Fallbacks: no parent → lone box, no gaps; empty bounds → "geometry
       unavailable"; empty parameters → "no parameters captured" note. *(spec §9)*
-- [ ] Test tags for sheet + key rows (e.g. `uicommenter_inspector_sheet`).
+- [x] Test tags for sheet + key rows (e.g. `uicommenter_inspector_sheet`).
 
 ## Phase 4 — Inspect button + overlay wiring
 
-- [ ] `ui/CommentPanel.kt`: circular ruler `IconButton` in `IdentityBlock`
+- [x] `ui/CommentPanel.kt`: circular ruler `IconButton` in `IdentityBlock`
       (`Row[Column(identity).weight(1f), inspectButton]`) + `onInspect` callback;
       test tag `uicommenter_inspect`. *(spec §7.1)*
-- [ ] `ui/CommenterOverlay.kt`: `onInspect = controller::openInspector`; render
+- [x] `ui/CommenterOverlay.kt`: `onInspect = controller::openInspector`; render
       `WidgetInspectorSheet` above the panel when `inspectorVisible`, with an
       outside-tap barrier; `onClose = controller::closeInspector`; optional copy
       via the existing clipboard writer. *(spec §7.2)*
-- [ ] **Tests (Compose UI / Robolectric):** inspect button opens the sheet; sheet
+- [x] **Tests (Compose UI / Robolectric):** inspect button opens the sheet; sheet
       shows name/geometry/property rows; default badge present; close returns to
       the panel with selection intact. *(AC: button opens sheet, read-only,
       dismiss intact)*

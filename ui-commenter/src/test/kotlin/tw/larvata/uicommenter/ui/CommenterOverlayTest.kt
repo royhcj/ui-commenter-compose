@@ -118,6 +118,39 @@ class CommenterOverlayTest {
     }
 
     @Test
+    fun `inspect button opens the sheet and close returns to the panel intact`() {
+        val controller = CommenterController().apply {
+            addSelection(widget("Button"))
+            setCurrentText("keep")
+        }
+        rule.setContent {
+            CommenterOverlay(
+                config = UiCommenterConfig(),
+                controller = controller,
+                selectAt = { null },
+                copyToClipboard = {},
+            ) { Text("host") }
+        }
+
+        rule.onNodeWithTag(TAG_INSPECTOR_SHEET).assertDoesNotExist()
+        rule.onNodeWithTag(TAG_INSPECT).performClick()
+        rule.waitForIdle()
+
+        assertThat(controller.inspectorVisible).isTrue()
+        rule.onNodeWithTag(TAG_INSPECTOR_SHEET).assertExists()
+
+        rule.onNodeWithTag(TAG_INSPECTOR_CLOSE).performClick()
+        rule.waitForIdle()
+
+        assertThat(controller.inspectorVisible).isFalse()
+        assertThat(controller.panelVisible).isTrue()
+        assertThat(controller.comments).hasSize(1)
+        assertThat(controller.current!!.text).isEqualTo("keep")
+        rule.onNodeWithTag(TAG_PANEL).assertExists()
+        rule.onNodeWithTag(TAG_INSPECTOR_SHEET).assertDoesNotExist()
+    }
+
+    @Test
     fun `prev navigates the accumulated list`() {
         val controller = CommenterController().apply {
             addSelection(widget("A"))

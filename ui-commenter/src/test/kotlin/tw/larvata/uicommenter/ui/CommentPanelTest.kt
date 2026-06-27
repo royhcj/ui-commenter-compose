@@ -43,6 +43,7 @@ class CommentPanelTest {
         onCopy: () -> Unit = {},
         onClearAll: () -> Unit = {},
         onTrash: () -> Unit = {},
+        onInspect: () -> Unit = {},
     ) {
         var index by remember { mutableStateOf(0) }
         CommentPanel(
@@ -55,6 +56,7 @@ class CommentPanelTest {
             onTrash = onTrash,
             onClearAll = onClearAll,
             onCopy = onCopy,
+            onInspect = onInspect,
         )
     }
 
@@ -116,5 +118,17 @@ class CommentPanelTest {
         assert(trashed == 1 && cleared == 1 && copied == 1) {
             "trashed=$trashed cleared=$cleared copied=$copied"
         }
+    }
+
+    @Test
+    fun `inspect button fires onInspect`() {
+        var inspected = 0
+        val comments = listOf(WidgetComment(widget("Button")))
+        rule.setContent { Harness(comments, onInspect = { inspected++ }) }
+
+        rule.onNodeWithTag(TAG_INSPECT).performClick()
+        rule.waitForIdle()
+
+        assert(inspected == 1) { "inspected=$inspected" }
     }
 }
