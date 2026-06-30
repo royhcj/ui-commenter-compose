@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.ElevatedButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -47,7 +48,10 @@ class MainActivity : ComponentActivity() {
             MaterialTheme {
                 UiCommenter(
                     enabled = BuildConfig.DEBUG,
-                    config = UiCommenterConfig(appName = "UI Commenter Sample app"),
+                    config = UiCommenterConfig(
+                        appName = "UI Commenter Sample app",
+                        colorScheme = darkColorScheme(),
+                    ),
                 ) {
                     SampleScreen()
                 }
